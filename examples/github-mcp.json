@@ -1,0 +1,340 @@
+{
+  "name": "github-mcp",
+  "title": "GitHub MCP Server",
+  "description": "MCP server for interacting with GitHub repositories, issues, and pull requests",
+  "version": "1.0.0",
+  "author": "Example Author",
+  "tools": {
+    "list_repositories": {
+      "description": "List repositories for a user or organization",
+      "category": "Repository",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "owner": {
+            "type": "string",
+            "description": "GitHub username or organization name"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["all", "public", "private", "member"],
+            "description": "Type of repositories to list",
+            "default": "public"
+          },
+          "sort": {
+            "type": "string",
+            "enum": ["created", "updated", "pushed", "full_name"],
+            "description": "Sort order for repositories",
+            "default": "updated"
+          },
+          "per_page": {
+            "type": "integer",
+            "description": "Number of repositories per page",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 30
+          }
+        },
+        "required": ["owner"]
+      },
+      "returns": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {"type": "integer"},
+            "name": {"type": "string"},
+            "full_name": {"type": "string"},
+            "description": {"type": "string"},
+            "private": {"type": "boolean"},
+            "url": {"type": "string"},
+            "created_at": {"type": "string"},
+            "updated_at": {"type": "string"}
+          }
+        }
+      },
+      "examples": [
+        {
+          "title": "List public repositories",
+          "input": {
+            "owner": "octocat",
+            "type": "public",
+            "per_page": 10
+          },
+          "output": [
+            {
+              "id": 1296269,
+              "name": "Hello-World",
+              "full_name": "octocat/Hello-World",
+              "description": "My first repository",
+              "private": false,
+              "url": "https://github.com/octocat/Hello-World"
+            }
+          ]
+        }
+      ]
+    },
+    "create_issue": {
+      "description": "Create a new issue in a repository",
+      "category": "Issues",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "owner": {
+            "type": "string",
+            "description": "Repository owner"
+          },
+          "repo": {
+            "type": "string",
+            "description": "Repository name"
+          },
+          "title": {
+            "type": "string",
+            "description": "Issue title",
+            "minLength": 1
+          },
+          "body": {
+            "type": "string",
+            "description": "Issue description"
+          },
+          "labels": {
+            "type": "array",
+            "items": {"type": "string"},
+            "description": "Labels to add to the issue"
+          },
+          "assignees": {
+            "type": "array",
+            "items": {"type": "string"},
+            "description": "Users to assign the issue to"
+          },
+          "milestone": {
+            "type": "integer",
+            "description": "Milestone number to associate with the issue"
+          }
+        },
+        "required": ["owner", "repo", "title"]
+      },
+      "annotations": {
+        "destructive": false,
+        "readOnly": false
+      }
+    },
+    "get_issue": {
+      "description": "Get details of a specific issue",
+      "category": "Issues",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "owner": {
+            "type": "string",
+            "description": "Repository owner"
+          },
+          "repo": {
+            "type": "string",
+            "description": "Repository name"
+          },
+          "issue_number": {
+            "type": "integer",
+            "description": "Issue number",
+            "minimum": 1
+          }
+        },
+        "required": ["owner", "repo", "issue_number"]
+      },
+      "annotations": {
+        "readOnly": true
+      }
+    },
+    "update_issue": {
+      "description": "Update an existing issue",
+      "category": "Issues",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "owner": {
+            "type": "string",
+            "description": "Repository owner"
+          },
+          "repo": {
+            "type": "string",
+            "description": "Repository name"
+          },
+          "issue_number": {
+            "type": "integer",
+            "description": "Issue number"
+          },
+          "title": {
+            "type": "string",
+            "description": "New issue title"
+          },
+          "body": {
+            "type": "string",
+            "description": "New issue body"
+          },
+          "state": {
+            "type": "string",
+            "enum": ["open", "closed"],
+            "description": "Issue state"
+          },
+          "labels": {
+            "type": "array",
+            "items": {"type": "string"},
+            "description": "New labels (replaces existing)"
+          }
+        },
+        "required": ["owner", "repo", "issue_number"]
+      }
+    },
+    "create_pull_request": {
+      "description": "Create a new pull request",
+      "category": "Pull Requests",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "owner": {
+            "type": "string",
+            "description": "Repository owner"
+          },
+          "repo": {
+            "type": "string",
+            "description": "Repository name"
+          },
+          "title": {
+            "type": "string",
+            "description": "Pull request title"
+          },
+          "head": {
+            "type": "string",
+            "description": "Branch containing changes"
+          },
+          "base": {
+            "type": "string",
+            "description": "Branch to merge into",
+            "default": "main"
+          },
+          "body": {
+            "type": "string",
+            "description": "Pull request description"
+          },
+          "draft": {
+            "type": "boolean",
+            "description": "Create as draft PR",
+            "default": false
+          }
+        },
+        "required": ["owner", "repo", "title", "head"]
+      }
+    },
+    "search_code": {
+      "description": "Search for code across GitHub repositories",
+      "category": "Search",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Search query",
+            "minLength": 1
+          },
+          "language": {
+            "type": "string",
+            "description": "Programming language filter"
+          },
+          "user": {
+            "type": "string",
+            "description": "Limit to specific user's repositories"
+          },
+          "org": {
+            "type": "string",
+            "description": "Limit to specific organization's repositories"
+          },
+          "per_page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 30
+          }
+        },
+        "required": ["query"]
+      },
+      "annotations": {
+        "readOnly": true
+      }
+    },
+    "get_file_content": {
+      "description": "Retrieve content of a file from a repository",
+      "category": "Repository",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "owner": {
+            "type": "string",
+            "description": "Repository owner"
+          },
+          "repo": {
+            "type": "string",
+            "description": "Repository name"
+          },
+          "path": {
+            "type": "string",
+            "description": "File path in repository"
+          },
+          "ref": {
+            "type": "string",
+            "description": "Git reference (branch, tag, or commit)",
+            "default": "main"
+          }
+        },
+        "required": ["owner", "repo", "path"]
+      },
+      "annotations": {
+        "readOnly": true
+      }
+    },
+    "create_release": {
+      "description": "Create a new release for a repository",
+      "category": "Releases",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "owner": {
+            "type": "string",
+            "description": "Repository owner"
+          },
+          "repo": {
+            "type": "string",
+            "description": "Repository name"
+          },
+          "tag_name": {
+            "type": "string",
+            "description": "Tag name for the release"
+          },
+          "target_commitish": {
+            "type": "string",
+            "description": "Target branch or commit SHA",
+            "default": "main"
+          },
+          "name": {
+            "type": "string",
+            "description": "Release name"
+          },
+          "body": {
+            "type": "string",
+            "description": "Release notes"
+          },
+          "draft": {
+            "type": "boolean",
+            "description": "Create as draft release",
+            "default": false
+          },
+          "prerelease": {
+            "type": "boolean",
+            "description": "Mark as pre-release",
+            "default": false
+          }
+        },
+        "required": ["owner", "repo", "tag_name"]
+      }
+    }
+  }
+}
